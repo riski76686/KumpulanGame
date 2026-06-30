@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detektif Gaya: Kekuatan Tersembunyi di Sekitar Kita</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        detective: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            200: '#b9defe',
+                            500: '#0284c7',
+                            800: '#075985',
+                            950: '#032f4c',
+                        },
+                        amberCustom: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Nunito', 'ui-sans-serif', 'system-ui'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts for Kids-friendly UI -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f8fafc;
+            user-select: none;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .animate-bounce-slow {
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800 bg-detective-50">
+
+    <!-- AUDIO SYNTHESIS HELPER -->
+    <script>
+        // Web Audio API helper for retro SFX
+        const playSound = (type) => {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (type === 'success') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(440, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.3);
+                } else if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, ctx.currentTime);
+                    osc.frequency.setValueAtTime(300, ctx.currentTime + 0.05);
+                    gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.08);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, ctx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(80, ctx.currentTime + 0.4);
+                    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.4);
+                } else if (type === 'badge') {
+                    osc.type = 'sine';
+                    // Arpeggio
+                    const now = ctx.currentTime;
+                    osc.frequency.setValueAtTime(261.63, now); // C4
+                    osc.frequency.setValueAtTime(329.63, now + 0.1); // E4
+                    osc.frequency.setValueAtTime(392.00, now + 0.2); // G4
+                    osc.frequency.setValueAtTime(523.25, now + 0.3); // C5
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                    osc.start();
+                    osc.stop(now + 0.5);
+                }
+            } catch (e) {
+                console.log("Audio not supported or interaction needed.");
+            }
+        };
+    </script>
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="bg-gradient-to-r from-detective-950 to-detective-800 text-white shadow-xl sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row justify-between items-center gap-4">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-400 p-2 rounded-xl text-detective-950 shadow-md transform rotate-[-3deg] hover:rotate-[3deg] transition-all duration-300">
+                    <!-- Detective Magnifying Glass SVG Icon -->
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-black tracking-wide bg-gradient-to-r from-amber-300 to-white bg-clip-text text-transparent">DETEKTIF GAYA</h1>
+                    <p class="text-xs text-detective-200">Kekuatan Tersembunyi di Sekitar Kita • Fase B SD</p>
+                </div>
+            </div>
+
+            <!-- Progress Tracker on Header -->
+            <div class="flex items-center gap-2 bg-detective-900/60 px-4 py-2 rounded-2xl border border-detective-800 text-sm">
+                <span class="text-amber-300 font-bold">Misi Selesai:</span>
+                <div class="flex gap-1" id="badge-container">
+                    <!-- Badges will be generated dynamically -->
+                    <span id="badge-otot" class="opacity-30 grayscale transition-all duration-500" title="Lencana Gaya Otot">💪</span>
+                    <span id="badge-gesek" class="opacity-30 grayscale transition-all duration-500" title="Lencana Gaya Gesek">🛹</span>
+                    <span id="badge-magnet" class="opacity-30 grayscale transition-all duration-500" title="Lencana Gaya Magnet">🧲</span>
+                    <span id="badge-projek" class="opacity-30 grayscale transition-all duration-500" title="Lencana Insinyur Cilik">🛠️</span>
+                    <span id="badge-kuis" class="opacity-30 grayscale transition-all duration-500" title="Lencana Detektif Utama">🏆</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Navigation Menu -->
+        <nav class="bg-detective-900/80 border-t border-detective-800/50">
+            <div class="max-w-7xl mx-auto px-4 overflow-x-auto flex gap-1 py-1 text-sm no-scrollbar">
+                <button onclick="switchTab('dashboard')" id="btn-dashboard" class="nav-tab active px-4 py-2 rounded-lg font-bold text-white bg-detective-700/50 hover:bg-detective-600 transition">🔍 Dashboard</button>
+                <button onclick="switchTab('misi1')" id="btn-misi1" class="nav-tab px-4 py-2 rounded-lg font-bold text-detective-200 hover:text-white hover:bg-detective-800 transition">💪 1. Lab Otot</button>
+                <button onclick="switchTab('misi2')" id="btn-misi2" class="nav-tab px-4 py-2 rounded-lg font-bold text-detective-200 hover:text-white hover:bg-detective-800 transition">🛹 2. Lab Gesek</button>
+                <button onclick="switchTab('misi3')" id="btn-misi3" class="nav-tab px-4 py-2 rounded-lg font-bold text-detective-200 hover:text-white hover:bg-detective-800 transition">🧲 3. Lab Magnet</button>
+                <button onclick="switchTab('misi4')" id="btn-misi4" class="nav-tab px-4 py-2 rounded-lg font-bold text-detective-200 hover:text-white hover:bg-detective-800 transition">🛠️ 4. Meja Insinyur</button>
+                <button onclick="switchTab('kuis')" id="btn-kuis" class="nav-tab px-4 py-2 rounded-lg font-bold text-detective-200 hover:text-white hover:bg-detective-800 transition">📝 Kuis Evaluasi</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 flex flex-col justify-start">
+
+        <!-- ==================== DASHBOARD TAB ==================== -->
+        <section id="tab-dashboard" class="tab-content block space-y-6">
+            <!-- Hero Card -->
+            <div class="bg-gradient-to-br from-detective-800 to-detective-950 text-white rounded-3xl p-6 md:p-8 shadow-2xl relative overflow-hidden flex flex-col md:flex-row items-center gap-6">
+                <!-- Decorative background shapes -->
+                <div class="absolute -right-16 -top-16 w-48 h-48 rounded-full bg-amber-400 opacity-10 blur-xl"></div>
+                <div class="absolute -left-20 -bottom-20 w-64 h-64 rounded-full bg-sky-500 opacity-10 blur-2xl"></div>
+
+                <div class="flex-1 space-y-4">
+                    <span class="bg-amber-400 text-detective-950 px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-widest shadow-md inline-block">Misi Detektif Aktif</span>
+                    <h2 class="text-3xl md:text-4xl font-black leading-tight">Selamat Datang, Detektif Gaya Cilik!</h2>
+                    <p class="text-detective-200 text-sm md:text-base leading-relaxed max-w-2xl">
+                        Dunia ini dipenuhi oleh kekuatan tak terlihat yang bekerja setiap detik! Mulai dari langkah kakimu hingga melayangnya kereta cepat. Mari selidiki rahasia di balik <strong>Gaya Otot, Gaya Gesek, dan Gaya Magnet</strong>. Kumpulkan semua lencana detektifmu dan rancang teknologi masa depanmu sendiri!
+                    </p>
+                    <div class="flex flex-wrap gap-3 pt-2">
+                        <button onclick="switchTab('misi1'); playSound('click');" class="bg-amber-400 hover:bg-amber-500 text-detective-950 font-extrabold px-6 py-3 rounded-2xl shadow-lg hover:shadow-amber-400/20 transition-all duration-300 transform hover:-translate-y-0.5">
+                            Mulai Penyelidikan Ke-1 💪
+                        </button>
+                        <button onclick="openTutorialModal()" class="bg-detective-900/80 border border-detective-700 hover:bg-detective-800 text-white font-bold px-5 py-3 rounded-2xl transition">
+                            Cara Bermain 📖
+                        </button>
+                    </div>
+                </div>
+                <div class="w-full md:w-1/3 flex justify-center">
+                    <div class="relative p-4 animate-bounce-slow">
+                        <!-- Custom SVG Cartoon Detective Robot -->
+                        <svg class="w-48 h-48 text-amber-400" viewBox="0 0 200 200" fill="none">
+                            <rect x="50" y="60" width="100" height="90" rx="20" fill="#0c4a6e" stroke="#fbbf24" stroke-width="6"/>
+                            <circle cx="80" cy="100" r="15" fill="#f8fafc" stroke="#fbbf24" stroke-width="4"/>
+                            <circle cx="80" cy="100" r="6" fill="#0f172a"/>
+                            <circle cx="120" cy="100" r="15" fill="#f8fafc" stroke="#fbbf24" stroke-width="4"/>
+                            <circle cx="120" cy="100" r="6" fill="#0f172a"/>
+                            <!-- Detective Hat -->
+                            <path d="M40 60 L160 60 L140 30 L60 30 Z" fill="#b45309" stroke="#f8fafc" stroke-width="4"/>
+                            <rect x="30" y="55" width="140" height="10" rx="5" fill="#d97706"/>
+                            <!-- Smile -->
+                            <path d="M85 130 Q100 145 115 130" stroke="#f8fafc" stroke-width="5" stroke-linecap="round"/>
+                            <!-- Hands holding lens -->
+                            <line x1="30" y1="110" x2="50" y2="110" stroke="#fbbf24" stroke-width="8" stroke-linecap="round"/>
+                            <!-- Antenna -->
+                            <line x1="100" y1="30" x2="100" y2="15" stroke="#fbbf24" stroke-width="4"/>
+                            <circle cx="100" cy="10" r="8" fill="#ef4444"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5 Mission Station Progress Map -->
+            <div class="space-y-4">
+                <h3 class="text-xl font-extrabold text-detective-950 flex items-center gap-2">
+                    <span>🗺️</span> Peta Perjalanan Penyelidikanmu
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <!-- Card Mission 1 -->
+                    <div onclick="switchTab('misi1')" class="group cursor-pointer bg-white border-2 border-dashed border-slate-200 hover:border-sky-400 rounded-3xl p-5 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-3xl">💪</span>
+                            <span class="text-xs font-bold text-sky-600 bg-sky-50 px-2.5 py-1 rounded-full">Stasiun 1</span>
+                        </div>
+                        <h4 class="font-bold text-slate-800 group-hover:text-sky-600 transition">Gaya Otot & Bentuk</h4>
+                        <p class="text-xs text-slate-500 mt-1">Eksperimen meremas plastisin dan mengubah arah laju benda.</p>
+                        <div class="mt-4 flex items-center justify-between">
+                            <span id="txt-status-otot" class="text-xs font-semibold text-slate-400">Belum Selesai</span>
+                            <div class="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center border" id="chk-status-otot">❌</div>
+                        </div>
+                    </div>
+
+                    <!-- Card Mission 2 -->
+                    <div onclick="switchTab('misi2')" class="group cursor-pointer bg-white border-2 border-dashed border-slate-200 hover:border-emerald-400 rounded-3xl p-5 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-3xl">🛹</span>
+                            <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">Stasiun 2</span>
+                        </div>
+                        <h4 class="font-bold text-slate-800 group-hover:text-emerald-600 transition">Misteri Gaya Gesek</h4>
+                        <p class="text-xs text-slate-500 mt-1">Luncurkan mobil mainan di berbagai tekstur lintasan balap.</p>
+                        <div class="mt-4 flex items-center justify-between">
+                            <span id="txt-status-gesek" class="text-xs font-semibold text-slate-400">Belum Selesai</span>
+                            <div class="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center border" id="chk-status-gesek">❌</div>
+                        </div>
+                    </div>
+
+                    <!-- Card Mission 3 -->
+                    <div onclick="switchTab('misi3')" class="group cursor-pointer bg-white border-2 border-dashed border-slate-200 hover:border-violet-400 rounded-3xl p-5 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-3xl">🧲</span>
+                            <span class="text-xs font-bold text-violet-600 bg-violet-50 px-2.5 py-1 rounded-full">Stasiun 3</span>
+                        </div>
+                        <h4 class="font-bold text-slate-800 group-hover:text-violet-600 transition">Gaya Magnet Ajaib</h4>
+                        <p class="text-xs text-slate-500 mt-1">Uji benda magnetis dan tuntun peniti keluar dari labirin.</p>
+                        <div class="mt-4 flex items-center justify-between">
+                            <span id="txt-status-magnet" class="text-xs font-semibold text-slate-400">Belum Selesai</span>
+                            <div class="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center border" id="chk-status-magnet">❌</div>
+                        </div>
+                    </div>
+
+                    <!-- Card Mission 4 -->
+                    <div onclick="switchTab('misi4')" class="group cursor-pointer bg-white border-2 border-dashed border-slate-200 hover:border-amber-500 rounded-3xl p-5 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-3xl">🛠️</span>
+                            <span class="text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full">Stasiun 4</span>
+                        </div>
+                        <h4 class="font-bold text-slate-800 group-hover:text-amber-600 transition">Studio Insinyur Cilik</h4>
+                        <p class="text-xs text-slate-500 mt-1">Rancang alat masa depan pemecah masalah nyata di sekolah.</p>
+                        <div class="mt-4 flex items-center justify-between">
+                            <span id="txt-status-projek" class="text-xs font-semibold text-slate-400">Belum Selesai</span>
+                            <div class="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center border" id="chk-status-projek">❌</div>
+                        </div>
+                    </div>
+
+                    <!-- Card Mission 5 (Kuis) -->
+                    <div onclick="switchTab('kuis')" class="group cursor-pointer bg-white border-2 border-dashed border-slate-200 hover:border-rose-400 rounded-3xl p-5 shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="text-3xl">📝</span>
+                            <span class="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full">Sertifikasi</span>
+                        </div>
+                        <h4 class="font-bold text-slate-800 group-hover:text-rose-600 transition">Kuis Utama Detektif</h4>
+                        <p class="text-xs text-slate-500 mt-1">Uji seluruh teorimu dan dapatkan lencana Kehormatan.</p>
+                        <div class="mt-4 flex items-center justify-between">
+                            <span id="txt-status-kuis" class="text-xs font-semibold text-slate-400">Belum Selesai</span>
+                            <div class="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center border" id="chk-status-kuis">❌</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jurnal Ringkasan Penyelidikan (Continuous Learning Element) -->
+            <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-100">
+                <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+                    <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                        <span>📔</span> Jurnal Lapangan Detektif
+                    </h3>
+                    <button onclick="resetAllProgress()" class="text-xs font-bold text-red-500 hover:text-red-700 transition">🔴 Reset Semua Progress</button>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100 space-y-3 text-sm">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-slate-500 font-bold">Nama Detektif:</p>
+                            <input id="nama-detektif" type="text" placeholder="Masukkan namamu disini..." oninput="updateNama()" class="w-full mt-1 p-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-sky-500 font-bold text-slate-700">
+                        </div>
+                        <div class="flex flex-col justify-end">
+                            <div id="welcome-message" class="p-3 bg-amber-100 text-amber-900 font-bold rounded-xl text-xs hidden">
+                                🕵️‍♂️ Siap menjalankan penyelidikan, Agen <span id="span-nama"></span>! Silakan pilih Misi pertamamu di atas.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 1: GAYA OTOT ==================== -->
+        <section id="tab-misi1" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left: Theory & Concept Card -->
+                <div class="lg:col-span-1 bg-white p-6 rounded-3xl shadow-md border border-slate-100 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <span class="text-3xl p-2 bg-sky-100 rounded-2xl">💪</span>
+                        <div>
+                            <h3 class="text-xl font-extrabold text-slate-900">Gaya Otot</h3>
+                            <p class="text-xs text-sky-600 font-bold">Misi 1: Mengubah Bentuk & Gerak</p>
+                        </div>
+                    </div>
+                    
+                    <div class="text-sm leading-relaxed space-y-3 text-slate-600">
+                        <p>
+                            <strong>Gaya Otot</strong> adalah tarikan atau dorongan yang dihasilkan oleh aktivitas otot tubuh kita (seperti mengangkat, mendorong, meremas, menarik).
+                        </p>
+                        <div class="p-3 bg-sky-50 rounded-xl text-xs space-y-1.5 text-sky-950">
+                            <p class="font-bold">🎯 Penyelidikan Detektif:</p>
+                            <p>1. Gaya dapat <strong>mengubah bentuk</strong> benda (meremas plastisin).</p>
+                            <p>2. Gaya dapat <strong>mengubah arah & kecepatan</strong> benda (mengoper dan menghentikan bola).</p>
+                        </div>
+                        <div class="p-3 bg-amber-50 rounded-xl text-xs border border-amber-200">
+                            <p class="font-bold text-amber-800">💡 Tantangan Hari Ini:</p>
+                            <p class="text-amber-950 mt-1">Mainkan eksperimen interaktif di samping kanan. Ubah bentuk plastisin, kemudian luncurkan bola tenis dan hentikan!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Virtual Lab Simulator -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Experiment Box 1: Plastisin -->
+                    <div class="bg-white p-6 rounded-3xl shadow-md border border-slate-100 space-y-4">
+                        <h4 class="font-extrabold text-slate-900 flex items-center gap-2">
+                            <span>🔵</span> Eksperimen 1: Meremas Plastisin (Ubah Bentuk Benda)
+                        </h4>
+                        
+                        <div class="flex flex-col md:flex-row items-center justify-around p-4 bg-slate-50 rounded-2xl gap-4">
+                            <!-- Visual Plastisin (SVG Interactive) -->
+                            <div class="relative w-48 h-48 flex items-center justify-center bg-white rounded-2xl border border-slate-100 shadow-inner">
+                                <svg id="svg-plastisin" class="w-36 h-36 transition-all duration-500 ease-in-out" viewBox="0 0 100 100" fill="#14b8a6">
+                                    <!-- Dynamic path will change based on force choice -->
+                                    <path id="path-plastisin" d="M 20 50 Q 20 20 50 20 Q 80 20 80 50 Q 80 80 50 80 Q 20 80 20 50 Z" />
+                                </svg>
+                                <span class="absolute bottom-2 text-xs font-bold bg-teal-500 text-white px-2.5 py-0.5 rounded-full" id="lbl-plastisin">Plastisin Bulat</span>
+                            </div>
+
+                            <!-- Buttons to deform -->
+                            <div class="flex flex-col gap-2 w-full md:w-auto">
+                                <p class="text-xs font-bold text-slate-500 uppercase">Gunakan Gaya Otot Tanganmu:</p>
+                                <button onclick="deformPlastisin('remas')" class="px-4 py-2.5 bg-teal-500 hover:bg-teal-600 text-white font-extrabold rounded-xl shadow-md text-sm transition">✊ Remas Plastisin</button>
+                                <button onclick="deformPlastisin('tarik')" class="px-4 py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-extrabold rounded-xl shadow-md text-sm transition">↔️ Tarik Kiri Kanan</button>
+                                <button onclick="deformPlastisin('gepeng')" class="px-4 py-2.5 bg-amberCustom-500 hover:bg-amberCustom-600 text-white font-extrabold rounded-xl shadow-md text-sm transition">👇 Tekan Atas Bawah</button>
+                                <button onclick="deformPlastisin('normal')" class="px-4 py-2 bg-slate-300 hover:bg-slate-400 text-slate-800 font-extrabold rounded-xl text-sm transition">🔄 Bulatkan Kembali</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Experiment Box 2: Kick Ball -->
+                    <div class="bg-white p-6 rounded-3xl shadow-md border border-slate-100 space-y-4">
+                        <h4 class="font-extrabold text-slate-900 flex items-center gap-2">
+                            <span>⚽</span> Eksperimen 2: Menendang Bola (Ubah Arah & Kecepatan)
+                        </h4>
+                        
+                        <div class="p-4 bg-slate-50 rounded-2xl space-y-4">
+                            <!-- Soccer pitch container -->
+                            <div class="relative h-44 bg-green-100 rounded-xl overflow-hidden border border-green-200 shadow-inner flex items-center justify-center">
+                                <!-- Goalpost lines -->
+                                <div class="absolute inset-y-0 left-0 w-2 border-r-2 border-dashed border-green-300"></div>
+                                <div class="absolute inset-y-0 right-0 w-2 border-l-2 border-dashed border-green-300"></div>
+                                <div class="absolute inset-y-0 left-1/2 w-0.5 border-l border-dashed border-green-300"></div>
+                                <div class="absolute inset-x-0 top-1/2 h-0.5 border-t border-dashed border-green-300"></div>
+                                
+                                <!-- Interactive Soccer Ball -->
+                                <div id="div-soccer-ball" class="absolute w-12 h-12 bg-white rounded-full flex items-center justify-center shadow-lg border-2 border-slate-800 font-black text-lg select-none transition-all duration-[1000ms] ease-out left-4" style="top: calc(50% - 24px);">
+                                    ⚽
+                                </div>
+                                
+                                <!-- Goalkeeper Barrier (to block the ball) -->
+                                <div id="div-barrier" class="absolute right-12 w-4 h-16 bg-red-500 rounded-md shadow-md border border-red-700 hidden items-center justify-center text-[10px] text-white font-bold tracking-widest text-center rotate-90 select-none">
+                                    HADANG
+                                </div>
+                            </div>
+
+                            <!-- Interactive Sliders/Controls -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                                <div class="space-y-2">
+                                    <label class="font-bold text-slate-600 block">Kekuatan Gaya Otot (Tendangan): <span id="lbl-tendangan" class="text-teal-600 font-black">Medium</span></label>
+                                    <input id="slider-gaya-otot" type="range" min="1" max="3" value="2" class="w-full accent-teal-500" oninput="updateGayaOtotLabel()">
+                                    <div class="flex justify-between px-1 text-[10px] font-bold text-slate-400">
+                                        <span>LEMAH</span>
+                                        <span>SEDANG</span>
+                                        <span>KUAT</span>
+                                    </div>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="font-bold text-slate-600 block">Arah Tendangan:</label>
+                                    <div class="grid grid-cols-3 gap-1">
+                                        <button onclick="setBallDirection('atas')" id="btn-dir-atas" class="px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-slate-700 transition">↗️ Atas</button>
+                                        <button onclick="setBallDirection('lurus')" id="btn-dir-lurus" class="px-2.5 py-1.5 bg-teal-500 text-white rounded-lg font-bold transition">➡️ Lurus</button>
+                                        <button onclick="setBallDirection('bawah')" id="btn-dir-bawah" class="px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-slate-700 transition">↘️ Bawah</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Simulation Trigger Buttons -->
+                            <div class="flex flex-wrap gap-2 justify-center pt-2 border-t border-slate-200/50">
+                                <button onclick="kickBall()" class="px-5 py-3 bg-teal-500 hover:bg-teal-600 text-white font-extrabold rounded-2xl shadow-md text-sm transition">⚽ Tendang Bola!</button>
+                                <button onclick="blockBall()" class="px-5 py-3 bg-rose-500 hover:bg-rose-600 text-white font-extrabold rounded-2xl shadow-md text-sm transition">✋ Hadang / Hentikan Bola!</button>
+                                <button onclick="resetBall()" class="px-5 py-3 bg-slate-300 hover:bg-slate-400 text-slate-800 font-extrabold rounded-2xl shadow-md text-sm transition">🔄 Kembalikan Bola</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Complete Mission Button -->
+                    <div class="flex justify-end">
+                        <button onclick="completeMission('otot')" class="px-6 py-4 bg-gradient-to-r from-teal-500 to-emerald-500 text-white font-extrabold text-base rounded-2xl shadow-lg hover:shadow-teal-500/20 transform hover:-translate-y-0.5 transition flex items-center gap-2">
+                            <span>Selesaikan Misi 1 & Klaim Lencana</span> 💪
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: GAYA GESEK ==================== -->
+        <section id="tab-misi2" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left: Theory & Concept Card -->
+                <div class="lg:col-span-1 bg-white p-6 rounded-3xl shadow-md border border-slate-100 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <span class="text-3xl p-2 bg-emerald-100 rounded-2xl">🛹</span>
+                        <div>
+                            <h3 class="text-xl font-extrabold text-slate-900">Gaya Gesek</h3>
+                            <p class="text-xs text-emerald-600 font-bold">Misi 2: Investigasi Hambatan Lintasan</p>
+                        </div>
+                    </div>
+                    
+                    <div class="text-sm leading-relaxed space-y-3 text-slate-600">
+                        <p>
+                            <strong>Gaya Gesek</strong> adalah gaya yang muncul akibat sentuhan langsung antara dua permukaan benda yang saling bergesekan.
+                        </p>
+                        <p>
+                            Arah gaya gesek selalu <strong>berlawanan arah</strong> dengan gerak benda. Fungsinya adalah memperlambat atau menahan gerakan benda.
+                        </p>
+                        <div class="p-3 bg-emerald-50 rounded-xl text-xs space-y-1 text-emerald-950">
+                            <p class="font-bold">🔍 Hukum Gesek Detektif:</p>
+                            <p>🧼 <strong>Permukaan Halus (Contoh: Keramik):</strong> Gaya geseknya kecil. Benda meluncur cepat dan jauh.</p>
+                            <p>🪵 <strong>Permukaan Kasar (Contoh: Kertas Pasir):</strong> Gaya geseknya besar. Benda meluncur lambat dan dekat.</p>
+                        </div>
+                        <div class="p-3 bg-amber-50 rounded-xl text-xs border border-amber-200">
+                            <p class="font-bold text-amber-800">💡 Tantangan Hari Ini:</p>
+                            <p class="text-amber-950 mt-1">Uji keluncuran mobil mainan cilik di 3 jenis lintasan yang berbeda! Catat perbedaannya.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Virtual Lab Simulator -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white p-6 rounded-3xl shadow-md border border-slate-100 space-y-4">
+                        <h4 class="font-extrabold text-slate-900 flex items-center gap-2">
+                            <span>🏎️</span> Sirkuit Balap Mini Virtual (Eksperimen Gaya Gesek)
+                        </h4>
+
+                        <!-- Surface Selector -->
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="setFrictionSurface('halus')" id="btn-surf-halus" class="p-3 bg-emerald-500 text-white rounded-2xl flex flex-col items-center gap-1 font-bold shadow-md transition transform hover:-translate-y-0.5">
+                                <span class="text-xl">🧼</span>
+                                <span class="text-xs">Keramik Halus</span>
+                                <span class="text-[10px] font-normal opacity-90">(Gaya Gesek Rendah)</span>
+                            </button>
+                            <button onclick="setFrictionSurface('sedang')" id="btn-surf-sedang" class="p-3 bg-slate-100 text-slate-700 rounded-2xl flex flex-col items-center gap-1 font-bold hover:bg-slate-200 transition transform hover:-translate-y-0.5">
+                                <span class="text-xl">🪵</span>
+                                <span class="text-xs">Kayu Tripleks</span>
+                                <span class="text-[10px] font-normal text-slate-500">(Gaya Gesek Sedang)</span>
+                            </button>
+                            <button onclick="setFrictionSurface('kasar')" id="btn-surf-kasar" class="p-3 bg-slate-100 text-slate-700 rounded-2xl flex flex-col items-center gap-1 font-bold hover:bg-slate-200 transition transform hover:-translate-y-0.5">
+                                <span class="text-xl">🏜️</span>
+                                <span class="text-xs">Kertas Pasir/Ampelas</span>
+                                <span class="text-[10px] font-normal text-slate-500">(Gaya Gesek Tinggi)</span>
+                            </button>
+                        </div>
+
+                        <!-- Track Simulator Container -->
+                        <div class="p-4 bg-slate-50 rounded-2xl space-y-4">
+                            <div class="relative h-28 bg-slate-800 rounded-xl overflow-hidden border border-slate-700 shadow-inner flex items-center">
+                                <!-- Track Visual Theme overlay based on selected friction -->
+                                <div id="track-overlay" class="absolute inset-0 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 transition-colors duration-300"></div>
+                                
+                                <!-- Start line -->
+                                <div class="absolute left-10 inset-y-0 w-2 bg-yellow-400 border-l border-r border-slate-900 z-10"></div>
+                                <!-- Scale Lines -->
+                                <div class="absolute inset-x-0 bottom-0 h-4 flex justify-between px-10 text-[9px] text-slate-400 font-mono z-10">
+                                    <span>0m</span>
+                                    <span>2m</span>
+                                    <span>4m</span>
+                                    <span>6m</span>
+                                    <span>8m</span>
+                                    <span>10m</span>
+                                </div>
+
+                                <!-- Mobil Mainan (SVG Animation) -->
+                                <div id="car-vehicle" class="absolute w-16 h-10 transition-all duration-[2000ms] cubic-bezier(0.1, 0.8, 0.3, 1) z-20 left-[10px]" style="bottom: 16px;">
+                                    <svg class="w-full h-full text-red-500" viewBox="0 0 100 60" fill="none">
+                                        <!-- Car Body -->
+                                        <path d="M 10 35 L 20 20 L 70 20 L 90 35 L 95 45 L 5 45 Z" fill="#ef4444" stroke="#0f172a" stroke-width="4"/>
+                                        <rect x="25" y="24" width="18" height="10" rx="3" fill="#38bdf8"/>
+                                        <rect x="47" y="24" width="18" height="10" rx="3" fill="#38bdf8"/>
+                                        <!-- Wheels -->
+                                        <circle cx="25" cy="45" r="10" fill="#1e293b" stroke="#f8fafc" stroke-width="2"/>
+                                        <circle cx="25" cy="45" r="4" fill="#64748b"/>
+                                        <circle cx="75" cy="45" r="10" fill="#1e293b" stroke="#f8fafc" stroke-width="2"/>
+                                        <circle cx="75" cy="45" r="4" fill="#64748b"/>
+                                        <!-- spoiler -->
+                                        <path d="M5 25 L15 15 L20 25 Z" fill="#b91c1c"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- Live Telemetry Data -->
+                            <div class="grid grid-cols-3 gap-2 bg-slate-900 text-green-400 font-mono p-3 rounded-xl text-center text-xs md:text-sm shadow-md">
+                                <div>
+                                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Hambatan Gesek</p>
+                                    <span id="tel-friction" class="font-extrabold">Kecil (f = 0.1)</span>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Jarak Luncur</p>
+                                    <span id="tel-distance" class="font-extrabold">0.0 m</span>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">Kecepatan Sisa</p>
+                                    <span id="tel-speed" class="font-extrabold">0 km/j</span>
+                                </div>
+                            </div>
+
+                            <!-- Controls -->
+                            <div class="flex gap-2 justify-center pt-2">
+                                <button onclick="launchCar()" class="px-6 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold rounded-xl shadow-lg transition">🏎️ Luncurkan Mobil!</button>
+                                <button onclick="resetCar()" class="px-6 py-3 bg-slate-300 hover:bg-slate-400 text-slate-800 font-extrabold rounded-xl transition">🔄 Kembalikan ke Start</button>
+                            </div>
+                        </div>
+
+                        <!-- Real-World Case Study (Critical Thinking Component) -->
+                        <div class="p-4 bg-amber-50 rounded-2xl border border-amber-200/60 space-y-3">
+                            <h5 class="font-extrabold text-amber-800 flex items-center gap-1.5 text-sm">
+                                <span>🕵️‍♂️</span> Penyelidikan Kasus: Mengapa ban sepeda atau mobil dibuat beralur?
+                            </h5>
+                            <p class="text-xs text-slate-600 leading-relaxed">
+                                Coba bayangkan ban mobil yang mulus/botak berjalan di jalan yang basah setelah hujan. Apa yang terjadi jika gaya geseknya hilang? Tulis kesimpulan analisismu di bawah ini untuk mengunci penyelidikan:
+                            </p>
+                            <textarea id="gesek-analisis" placeholder="Contoh: Jika ban botak, gaya gesek mengecil sehingga mobil bisa terpeleset/slip karena tidak bisa mencengkeram jalan..." class="w-full p-2.5 bg-white border border-amber-200 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none" rows="2"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Complete Mission Button -->
+                    <div class="flex justify-end">
+                        <button onclick="completeMission('gesek')" class="px-6 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-extrabold text-base rounded-2xl shadow-lg hover:shadow-emerald-500/20 transform hover:-translate-y-0.5 transition flex items-center gap-2">
+                            <span>Selesaikan Misi 2 & Klaim Lencana</span> 🛹
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: GAYA MAGNET ==================== -->
+        <section id="tab-misi3" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left: Theory & Concept Card -->
+                <div class="lg:col-span-1 bg-white p-6 rounded-3xl shadow-md border border-slate-100 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <span class="text-3xl p-2 bg-violet-100 rounded-2xl">🧲</span>
+                        <div>
+                            <h3 class="text-xl font-extrabold text-slate-900">Gaya Magnet</h3>
+                            <p class="text-xs text-violet-600 font-bold">Misi 3: Tarikan Rahasia Tanpa Sentuh</p>
+                        </div>
+                    </div>
+                    
+                    <div class="text-sm leading-relaxed space-y-3 text-slate-600">
+                        <p>
+                            <strong>Gaya Magnet</strong> adalah gaya tarik atau gaya tolak yang dihasilkan oleh benda magnetis (magnet) terhadap benda logam tertentu tanpa perlu menyentuhnya secara langsung.
+                        </p>
+                        <div class="p-3 bg-violet-50 rounded-xl text-xs space-y-2 text-violet-950">
+                            <p class="font-bold">🔍 Sifat Menakjubkan Magnet:</p>
+                            <p>🧲 <strong>Benda Magnetis (Feromagnetik):</strong> Benda berbahan logam (besi, baja, nikel) yang bisa ditarik magnet seperti paku, jarum, klip.</p>
+                            <p>🪵 <strong>Benda Non-Magnetis:</strong> Benda non-logam seperti kayu, plastik, daun, penghapus yang tidak terpengaruh oleh magnet.</p>
+                            <p>🛡️ <strong>Menembus Rintangan:</strong> Gaya magnet yang kuat dapat menembus rintangan tipis seperti kertas, mika, atau air.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Virtual Lab Simulator -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Sorting game block -->
+                    <div class="bg-white p-6 rounded-3xl shadow-md border border-slate-100 space-y-4">
+                        <h4 class="font-extrabold text-slate-900 flex items-center justify-between">
+                            <span class="flex items-center gap-2"><span>📦</span> Eksperimen 1: Sortir Benda Magnetis</span>
+                            <span class="text-xs text-violet-600 font-bold" id="lbl-sort-count">Tersortir: 0/6</span>
+                        </h4>
+
+                        <div class="p-4 bg-slate-50 rounded-2xl space-y-4">
+                            <!-- Magnet sorting area -->
+                            <div class="flex flex-col md:flex-row gap-4 items-center justify-around">
+                                <!-- Interactive Magnet Anchor -->
+                                <div class="w-32 h-32 bg-indigo-50 border-2 border-indigo-200 rounded-full flex flex-col items-center justify-center p-2 shadow-inner relative">
+                                    <svg class="w-16 h-16 text-red-500" viewBox="0 0 100 100" fill="none">
+                                        <!-- Red Magnet Head -->
+                                        <path d="M 30 70 A 20 20 0 0 1 70 70 L 85 70 A 35 35 0 0 0 15 70 Z" fill="#ef4444"/>
+                                        <!-- Poles labels -->
+                                        <rect x="15" y="70" width="15" height="15" fill="#ef4444" stroke="#000" stroke-width="1"/>
+                                        <rect x="70" y="70" width="15" height="15" fill="#3b82f6" stroke="#000" stroke-width="1"/>
+                                        <text x="18" y="82" fill="#fff" font-size="12" font-weight="bold">U</text>
+                                        <text x="74" y="82" fill="#fff" font-size="12" font-weight="bold">S</text>
+                                    </svg>
+                                    <span class="text-[10px] font-bold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-full absolute bottom-2">MAGNET BATANG</span>
+                                </div>
+
+                                <!-- Box Container of items yet to be sorted -->
+                                <div class="bg-white border-2 border-dashed border-slate-300 p-4 rounded-xl flex-1 w-full">
+                                    <p class="text-xs font-bold text-slate-500 mb-2 uppercase text-center">Uji Benda Misteri dengan Klik:</p>
+                                    <div class="grid grid-cols-3 gap-2" id="grid-sorting-items">
+                                        <button onclick="testMagnetItem('paku', true)" id="sort-paku" class="p-2 bg-slate-50 border border-slate-200 hover:border-violet-500 rounded-xl font-bold text-xs flex flex-col items-center transition">
+                                            <span>📌</span> Paku Besi
+                                        </button>
+                                        <button onclick="testMagnetItem('penghapus', false)" id="sort-penghapus" class="p-2 bg-slate-50 border border-slate-200 hover:border-violet-500 rounded-xl font-bold text-xs flex flex-col items-center transition">
+                                            <span>🧼</span> Penghapus
+                                        </button>
+                                        <button onclick="testMagnetItem('peniti', true)" id="sort-peniti" class="p-2 bg-slate-50 border border-slate-200 hover:border-violet-500 rounded-xl font-bold text-xs flex flex-col items-center transition">
+                                            <span>🧷</span> Peniti Logam
+                                        </button>
+                                        <button onclick="testMagnetItem('daun', false)" id="sort-daun" class="p-2 bg-slate-50 border border-slate-200 hover:border-violet-500 rounded-xl font-bold text-xs flex flex-col items-center transition">
+                                            <span>🍂</span> Daun Kering
+                                        </button>
+                                        <button onclick="testMagnetItem('kunci', true)" id="sort-kunci" class="p-2 bg-slate-50 border border-slate-200 hover:border-violet-500 rounded-xl font-bold text-xs flex flex-col items-center transition">
+                                            <span>🔑</span> Kunci Kuningan
+                                        </button>
+                                        <button onclick="testMagnetItem('sedotan', false)" id="sort-sedotan" class="p-2 bg-slate-50 border border-slate-200 hover:border-violet-500 rounded-xl font-bold text-xs flex flex-col items-center transition">
+                                            <span>🥤</span> Sedotan Plastik
+                                        </button>
+                                    </div>
+                                    <div class="mt-4 flex gap-2">
+                                        <div class="flex-1 p-2 bg-emerald-50 border border-emerald-200 rounded-xl text-center">
+                                            <p class="text-[10px] font-bold text-emerald-800 uppercase">Ditarik Magnet (Magnetis)</p>
+                                            <div id="list-magnetis" class="text-[11px] text-slate-600 font-semibold space-y-1 mt-1"></div>
+                                        </div>
+                                        <div class="flex-1 p-2 bg-red-50 border border-red-100 rounded-xl text-center">
+                                            <p class="text-[10px] font-bold text-red-700 uppercase">Ditolak Magnet</p>
+                                            <div id="list-nonmagnetis" class="text-[11px] text-slate-600 font-semibold space-y-1 mt-1"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <button onclick="resetSortingGame()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 rounded-xl font-bold text-xs text-slate-700 transition">🔄 Tata Ulang Benda</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Maze Game block -->
+                    <div class="bg-white p-6 rounded-3xl shadow-md border border-slate-100 space-y-4">
+                        <h4 class="font-extrabold text-slate-900 flex items-center justify-between">
+                            <span class="flex items-center gap-2"><span>🌀</span> Eksperimen 2: Labirin Magnet Ajaib</span>
+                            <span class="text-xs text-amber-600 font-bold bg-amber-50 px-2 py-1 rounded-full">Tantangan Non-Sentuh</span>
+                        </h4>
+                        
+                        <div class="p-4 bg-slate-50 rounded-2xl flex flex-col md:flex-row items-center gap-4">
+                            <!-- Visual Maze Grid -->
+                            <div class="relative w-full md:w-64 h-64 bg-slate-200 border-4 border-slate-800 rounded-2xl overflow-hidden shadow-inner flex flex-wrap" id="maze-container">
+                                <!-- Dynamic JS Generated Maze or Static Grid for Simple Game -->
+                                <div class="absolute inset-0 grid grid-cols-4 grid-rows-4 p-1 gap-1">
+                                    <div class="bg-white rounded flex items-center justify-center font-bold text-xs border border-green-300">START</div>
+                                    <div class="bg-slate-700 rounded shadow-md"></div>
+                                    <div class="bg-slate-700 rounded shadow-md"></div>
+                                    <div class="bg-slate-700 rounded shadow-md"></div>
+                                    
+                                    <div class="bg-white rounded flex items-center justify-center font-bold text-xs" id="maze-step-1">1</div>
+                                    <div class="bg-white rounded flex items-center justify-center font-bold text-xs" id="maze-step-2">2</div>
+                                    <div class="bg-slate-700 rounded shadow-md"></div>
+                                    <div class="bg-slate-700 rounded shadow-md"></div>
+                                    
+                                    <div class="bg-slate-700 rounded shadow-md"></div>
+                                    <div class="bg-white rounded flex items-center justify-center font-bold text-xs" id="maze-step-3">3</div>
+                                    <div class="bg-white rounded flex items-center justify-center font-bold text-xs" id="maze-step-4">4</div>
+                                    <div class="bg-slate-700 rounded shadow-md"></div>
+                                    
+                                    <div class="bg-slate-700 rounded shadow-md"></div>
+                                    <div class="bg-slate-700 rounded shadow-md"></div>
+                                    <div class="bg-white rounded flex items-center justify-center font-bold text-xs" id="maze-step-5">5</div>
+                                    <div class="bg-green-500 text-white rounded flex items-center justify-center font-black text-xs">FINISH</div>
+                                </div>
+                                <!-- Needle Token -->
+                                <div id="maze-token" class="absolute w-8 h-8 rounded-full bg-yellow-400 border-2 border-slate-900 flex items-center justify-center text-lg shadow-lg font-bold select-none transition-all duration-300 left-[10px] top-[10px] z-20">🧷</div>
+                            </div>
+
+                            <div class="flex-1 space-y-3">
+                                <p class="text-xs text-slate-500 leading-relaxed">
+                                    Sebuah peniti logam berada di atas selembar kertas pembatas. Geserlah magnet batang di bawah kertas untuk menuntun peniti melewati jalan berliku secara aman!
+                                </p>
+                                <div class="grid grid-cols-3 gap-2 max-w-[200px] mx-auto">
+                                    <div></div>
+                                    <button onclick="moveMazeToken('up')" class="p-3 bg-violet-500 text-white font-black rounded-xl hover:bg-violet-600 transition">▲</button>
+                                    <div></div>
+                                    <button onclick="moveMazeToken('left')" class="p-3 bg-violet-500 text-white font-black rounded-xl hover:bg-violet-600 transition">◀</button>
+                                    <div class="bg-violet-100 rounded-xl flex items-center justify-center text-[10px] font-bold text-violet-800">GESER</div>
+                                    <button onclick="moveMazeToken('right')" class="p-3 bg-violet-500 text-white font-black rounded-xl hover:bg-violet-600 transition">▶</button>
+                                    <div></div>
+                                    <button onclick="moveMazeToken('down')" class="p-3 bg-violet-500 text-white font-black rounded-xl hover:bg-violet-600 transition">▼</button>
+                                    <div></div>
+                                </div>
+                                <div id="maze-feedback" class="text-xs text-slate-700 font-bold bg-amber-100 border border-amber-200 rounded-xl p-2.5 text-center hidden"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Complete Mission Button -->
+                    <div class="flex justify-end">
+                        <button onclick="completeMission('magnet')" class="px-6 py-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-extrabold text-base rounded-2xl shadow-lg hover:shadow-emerald-500/20 transform hover:-translate-y-0.5 transition flex items-center gap-2">
+                            <span>Selesaikan Misi 3 & Klaim Lencana</span> 🧲
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: MEJA INSINYUR (PROJEK) ==================== -->
+        <section id="tab-misi4" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 rounded-3xl shadow-md border border-slate-100 space-y-6">
+                <!-- Header Project Intro -->
+                <div class="flex items-start gap-4 flex-col md:flex-row justify-between">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-3xl">🛠️</span>
+                            <h3 class="text-2xl font-extrabold text-slate-900">Studio Insinyur Cilik (Projek Gaya)</h3>
+                        </div>
+                        <p class="text-sm text-slate-500">Misi 4: Gunakan pengetahuan gayamu untuk menyelesaikan masalah nyata di sekolah kita!</p>
+                    </div>
+                    <span class="px-3 py-1 bg-amber-100 text-amber-800 font-extrabold text-xs rounded-full uppercase tracking-wider shadow-sm">Uji Purwarupa</span>
+                </div>
+
+                <!-- Wizard Steps -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Step 1: Select Problem -->
+                    <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-4">
+                        <span class="bg-indigo-600 text-white px-2.5 py-1 rounded-lg text-xs font-bold uppercase">Langkah 1: Pilih Masalah</span>
+                        <div class="space-y-3">
+                            <label class="block text-xs font-black text-slate-500">PILIH SALAH SATU TANTANGAN:</label>
+                            
+                            <div id="prob-1" onclick="selectProblem(1)" class="cursor-pointer border-2 border-indigo-600 bg-white p-3.5 rounded-xl transition-all duration-300 shadow-sm hover:shadow-md">
+                                <p class="text-xs font-bold text-indigo-600 uppercase">Tantangan A</p>
+                                <p class="font-bold text-slate-800 text-sm mt-1">Paku karat berserakan di lapangan sekolah</p>
+                                <p class="text-xs text-slate-500 mt-1 leading-normal">Berbahaya bagi kaki anak-anak saat jam istirahat sekolah.</p>
+                            </div>
+                            
+                            <div id="prob-2" onclick="selectProblem(2)" class="cursor-pointer border border-slate-200 bg-white p-3.5 rounded-xl transition-all duration-300 shadow-sm hover:shadow-md">
+                                <p class="text-xs font-bold text-slate-400 uppercase">Tantangan B</p>
+                                <p class="font-bold text-slate-800 text-sm mt-1">Adik TK butuh mainan hemat energi gratis</p>
+                                <p class="text-xs text-slate-500 mt-1 leading-normal">Mainan yang dapat bergerak tanpa memerlukan baterai listrik.</p>
+                            </div>
+                            
+                            <div id="prob-3" onclick="selectProblem(3)" class="cursor-pointer border border-slate-200 bg-white p-3.5 rounded-xl transition-all duration-300 shadow-sm hover:shadow-md">
+                                <p class="text-xs font-bold text-slate-400 uppercase">Tantangan C</p>
+                                <p class="font-bold text-slate-800 text-sm mt-1">Engsel pintu lemari kelas yang longgar</p>
+                                <p class="text-xs text-slate-500 mt-1 leading-normal">Membuat pintu selalu terbuka dan dokumen berdebu.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Choose Weapon / Tools -->
+                    <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-4">
+                        <span class="bg-indigo-600 text-white px-2.5 py-1 rounded-lg text-xs font-bold uppercase">Langkah 2: Pilih Bahan Baku</span>
+                        <div class="space-y-3">
+                            <label class="block text-xs font-black text-slate-500">PILIH BAHAN DAUR ULANG TERBAIK:</label>
+                            
+                            <div id="mat-1" onclick="selectMaterial(1)" class="cursor-pointer border-2 border-indigo-600 bg-white p-3 rounded-xl transition flex items-center gap-3 shadow-sm hover:shadow-md">
+                                <span class="text-2xl">🎋</span>
+                                <div>
+                                    <p class="font-bold text-slate-800 text-xs">Bambu & Magnet Batang</p>
+                                    <p class="text-[10px] text-slate-500 mt-0.5">Sangat kuat memikat logam.</p>
+                                </div>
+                            </div>
+                            
+                            <div id="mat-2" onclick="selectMaterial(2)" class="cursor-pointer border border-slate-200 bg-white p-3 rounded-xl transition flex items-center gap-3 shadow-sm hover:shadow-md">
+                                <span class="text-2xl">🍼</span>
+                                <div>
+                                    <p class="font-bold text-slate-800 text-xs">Botol Bekas & Magnet Kutub</p>
+                                    <p class="text-[10px] text-slate-500 mt-0.5">Memanfaatkan aksi tolak menolak.</p>
+                                </div>
+                            </div>
+
+                            <div id="mat-3" onclick="selectMaterial(3)" class="cursor-pointer border border-slate-200 bg-white p-3 rounded-xl transition flex items-center gap-3 shadow-sm hover:shadow-md">
+                                <span class="text-2xl">🪵</span>
+                                <div>
+                                    <p class="font-bold text-slate-800 text-xs">Kayu Bekas & Karet Penghapus</p>
+                                    <p class="text-[10px] text-slate-500 mt-0.5">Membuat gesekan penahan kuat.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Assembler and Prototype tester -->
+                    <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-4 flex flex-col justify-between">
+                        <div class="space-y-4 w-full">
+                            <span class="bg-indigo-600 text-white px-2.5 py-1 rounded-lg text-xs font-bold uppercase">Langkah 3: Rakit & Uji</span>
+                            <div class="p-4 bg-white border border-slate-200 rounded-xl space-y-3">
+                                <p class="text-xs font-bold text-slate-400 uppercase text-center">Desain Purwarupa Alat Anda:</p>
+                                
+                                <div class="bg-indigo-50/50 p-4 rounded-xl border border-dashed border-indigo-200 flex flex-col items-center justify-center min-h-[140px]" id="blueprint-visualizer">
+                                    <!-- Dynamic SVG Blueprint of project -->
+                                    <svg class="w-24 h-24 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                                    </svg>
+                                    <span class="text-xs text-indigo-700 font-bold mt-2" id="blueprint-title">Tongkat Magnet Penyapu</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="testAssembleProduct()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm rounded-xl shadow-lg hover:shadow-indigo-500/20 transition-all transform hover:-translate-y-0.5 mt-2">
+                            🚀 Jalankan Simulasi Alat!
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Simulation Preview Window -->
+                <div class="hidden p-6 bg-slate-900 text-white rounded-3xl space-y-4 shadow-xl border border-slate-800" id="preview-simulation-box">
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-green-500 animate-ping"></span>
+                            <span class="text-xs font-mono text-green-400 font-bold tracking-wider">PENGUJIAN SIMULATOR INSINYUR</span>
+                        </div>
+                        <button onclick="closeSimulator()" class="text-slate-400 hover:text-white font-black">✕</button>
+                    </div>
+                    
+                    <div class="flex flex-col md:flex-row items-center justify-around gap-6 py-4">
+                        <!-- Left Animated Arena -->
+                        <div class="w-full md:w-1/2 h-44 bg-slate-950 rounded-2xl relative overflow-hidden border border-slate-800 flex items-center justify-center">
+                            <!-- Dynamic canvas-like HTML representation -->
+                            <div id="sim-arena-display" class="w-full h-full relative">
+                                <!-- Dynamic visuals will go here -->
+                            </div>
+                        </div>
+
+                        <!-- Right Stats/Log -->
+                        <div class="w-full md:w-1/2 space-y-4">
+                            <h5 id="sim-name" class="text-lg font-black text-amber-400">Tongkat Magnet Penyapu Paku</h5>
+                            <p id="sim-desc" class="text-xs text-slate-300 leading-relaxed">Tongkat bambu ditenagai magnet silinder yang ditarik untuk menjaring paku karat di tanah tanpa melukai kaki murid.</p>
+                            
+                            <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+                                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                                    <p class="text-[10px] text-slate-500">MANFAAT GAYA:</p>
+                                    <span id="sim-force-type" class="text-green-400 font-bold">Gaya Magnet & Otot</span>
+                                </div>
+                                <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800">
+                                    <p class="text-[10px] text-slate-500">EFISIENSI KERJA:</p>
+                                    <span id="sim-efficiency" class="text-green-400 font-bold">98% Sangat Tinggi</span>
+                                </div>
+                            </div>
+                            
+                            <div class="flex gap-2">
+                                <button onclick="triggerAssembleSimRun()" class="flex-1 py-2.5 bg-green-500 hover:bg-green-600 text-slate-950 font-extrabold text-xs rounded-xl shadow transition">🎬 Uji Coba Alat!</button>
+                                <button onclick="completeMission('projek')" class="flex-1 py-2.5 bg-amberCustom-500 hover:bg-amberCustom-600 text-white font-extrabold text-xs rounded-xl shadow transition">🏆 Klaim Lencana Proyek!</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 5: KUIS EVALUASI ==================== -->
+        <section id="tab-kuis" class="tab-content hidden space-y-6">
+            <div class="max-w-3xl mx-auto bg-white p-6 md:p-8 rounded-3xl shadow-md border border-slate-100 space-y-6">
+                
+                <!-- Welcome Kuis screen -->
+                <div id="quiz-start-screen" class="space-y-6 text-center py-6">
+                    <span class="text-6xl animate-bounce-slow inline-block">📝</span>
+                    <div class="space-y-2">
+                        <h3 class="text-2xl font-extrabold text-slate-900">Ujian Detektif Gaya Utama</h3>
+                        <p class="text-sm text-slate-500 max-w-md mx-auto">
+                            Tunjukkan seluruh hasil analisismu dari Lab Otot, Lab Gesek, dan Lab Magnet. Jawablah 5 pertanyaan teka-teki kasus gaya untuk membuka Sertifikat Lulus Detektif!
+                        </p>
+                    </div>
+
+                    <button onclick="startQuiz()" class="px-8 py-4 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white font-extrabold text-base rounded-2xl shadow-xl transition transform hover:-translate-y-0.5">
+                        Mulai Kuis Detektif 🚀
+                    </button>
+                </div>
+
+                <!-- Active Quiz Screen -->
+                <div id="quiz-active-screen" class="hidden space-y-6">
+                    <!-- Progress Bar -->
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-400">
+                        <span>SOAL KUIS: <span id="quiz-current-idx">1</span>/5</span>
+                        <span>SKOR: <span id="quiz-score">0</span></span>
+                    </div>
+                    <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                        <div id="quiz-progress-bar" class="bg-violet-600 h-full transition-all duration-300" style="width: 20%;"></div>
+                    </div>
+
+                    <!-- Question Container -->
+                    <div class="space-y-4">
+                        <div class="p-4 bg-violet-50 border border-violet-100 rounded-2xl">
+                            <p class="text-sm text-violet-800 font-extrabold" id="quiz-question-lbl">PERTANYAAN:</p>
+                            <h4 id="quiz-question-txt" class="text-base font-bold text-slate-800 mt-1 leading-relaxed">Mengapa paku payung dapat menempel erat pada pintu kulkas yang terbuat dari logam tanpa perekat lem?</h4>
+                        </div>
+
+                        <!-- Options -->
+                        <div class="grid grid-cols-1 gap-2.5" id="quiz-options-container">
+                            <!-- Dynamic Buttons generate by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Feedback Alert (no alert() policy) -->
+                    <div id="quiz-feedback" class="hidden p-3 rounded-2xl text-xs font-bold text-center"></div>
+
+                    <!-- Next button -->
+                    <div class="flex justify-end pt-2 border-t border-slate-100">
+                        <button id="btn-quiz-next" onclick="nextQuizQuestion()" class="hidden px-5 py-2.5 bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-xs rounded-xl transition">
+                            Pertanyaan Selanjutnya ➡️
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quiz Results / Certificate Screen -->
+                <div id="quiz-result-screen" class="hidden text-center space-y-6 py-6">
+                    <span class="text-7xl">🏆</span>
+                    <div class="space-y-2">
+                        <h3 class="text-2xl font-black text-slate-900">Selamat, Detektif Utama!</h3>
+                        <p class="text-sm text-slate-500">Anda berhasil menyelesaikan seluruh kuis dengan gemilang!</p>
+                        <div class="p-3 bg-violet-50 text-violet-800 rounded-2xl font-extrabold text-sm max-w-xs mx-auto">
+                            Skor Akhirmu: <span id="quiz-final-score">100</span> / 100
+                        </div>
+                    </div>
+
+                    <!-- Award Badges container inside certificate -->
+                    <div class="border-4 border-double border-amber-400 p-6 rounded-2xl max-w-md mx-auto bg-gradient-to-br from-detective-900 to-slate-900 text-white space-y-4 shadow-xl">
+                        <p class="text-[10px] text-amber-300 font-mono tracking-widest uppercase">REPUBLIK DETEKTIF GAYA</p>
+                        <h4 class="text-xl font-bold tracking-wide">SERTIFIKAT KELULUSAN</h4>
+                        <p class="text-xs text-slate-300">Diberikan dengan hormat kepada:</p>
+                        <p class="text-2xl font-black text-amber-400 underline decoration-amber-400 decoration-wavy" id="cert-name">NAMA DETEKTIF</p>
+                        <p class="text-xs text-slate-400">Atas keberhasilannya memecahkan misteri gaya otot, gaya gesek, dan gaya magnet di bumi.</p>
+                        <div class="flex justify-center gap-3 pt-2">
+                            <span class="text-2xl" title="Badge Otot">💪</span>
+                            <span class="text-2xl" title="Badge Gesek">🛹</span>
+                            <span class="text-2xl" title="Badge Magnet">🧲</span>
+                            <span class="text-2xl" title="Badge Proyek">🛠️</span>
+                            <span class="text-2xl" title="Badge Kuis">🏆</span>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2 justify-center">
+                        <button onclick="printCertificate()" class="px-5 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs rounded-xl transition">🖨️ Cetak / Simpan Laporan</button>
+                        <button onclick="restartQuiz()" class="px-5 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold text-xs rounded-xl transition">🔄 Ulangi Kuis</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-slate-400 text-center py-4 border-t border-slate-800 text-xs">
+        <p>© 2026 Detektif Gaya • Dikembangkan untuk Media Pembelajaran IPAS Fase B Kelas IV SD</p>
+        <p class="mt-1 text-slate-500">Berbasis Kurikulum Merdeka - Model Pembelajaran Deep Learning Kontekstual</p>
+    </footer>
+
+    <!-- TUTORIAL MODAL (CUSTOM MODAL FOR POPUP NO BROWSER ALERT) -->
+    <div id="modal-tutorial" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white p-6 rounded-3xl max-w-md w-full shadow-2xl border border-slate-100 space-y-4">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h4 class="font-black text-slate-900 text-lg">📖 Cara Menjadi Detektif Gaya</h4>
+                <button onclick="closeTutorialModal()" class="text-slate-400 hover:text-slate-600 font-black">✕</button>
+            </div>
+            <div class="space-y-2.5 text-xs text-slate-600 leading-relaxed">
+                <p class="font-semibold text-slate-800">Ikuti langkah-langkah di bawah untuk menuntaskan petualangan:</p>
+                <div class="flex items-start gap-2.5">
+                    <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">1</span>
+                    <p>Tulis namamu terlebih dahulu di <strong>Jurnal Lapangan</strong> yang ada di halaman Dashboard.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">2</span>
+                    <p>Buka <strong>Lab Gaya Otot</strong> (Misi 1), lakukan eksperimen, lalu klik tombol Klaim Lencana.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">3</span>
+                    <p>Lanjutkan ke <strong>Lab Gaya Gesek</strong> (Misi 2) dan <strong>Lab Gaya Magnet</strong> (Misi 3).</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">4</span>
+                    <p>Rakit dan simulasikan alat buatanmu di <strong>Meja Insinyur Cilik</strong> (Misi 4) untuk memecahkan masalah sekolah.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">5</span>
+                    <p>Selesaikan <strong>Kuis Evaluasi</strong> untuk mendapatkan lencana utama dan cetak sertifikat kelulusanmu!</p>
+                </div>
+            </div>
+            <button onclick="closeTutorialModal()" class="w-full py-2.5 bg-amberCustom-500 hover:bg-amberCustom-600 text-white font-extrabold text-xs rounded-xl shadow transition">
+                Saya Siap Memulai! 🚀
+            </button>
+        </div>
+    </div>
+
+    <!-- CUSTOM NOTIFICATION POPUP FOR FEEDBACK -->
+    <div id="custom-notification" class="hidden fixed bottom-6 right-6 bg-slate-900 text-white p-4 rounded-2xl shadow-2xl border border-slate-800 z-50 flex items-center gap-3 animate-bounce-slow max-w-sm">
+        <span class="text-2xl" id="notif-icon">🎁</span>
+        <div>
+            <h5 class="font-bold text-xs" id="notif-title">Lencana Unlocked!</h5>
+            <p class="text-[10px] text-slate-300 mt-0.5" id="notif-desc">Selamat, misi Anda telah berhasil diselesaikan.</p>
+        </div>
+        <button onclick="hideNotification()" class="text-slate-400 hover:text-white font-bold text-xs ml-3">✕</button>
+    </div>
+
+    <!-- MAIN APP CONTROLLER JAVASCRIPT -->
+    <script>
+        // STATE MANAGEMENT
+        const state = {
+            name: "Detektif Cilik",
+            progress: {
+                otot: false,
+                gesek: false,
+                magnet: false,
+                projek: false,
+                kuis: false
+            },
+            currentTab: 'dashboard',
+            misi1: {
+                plastisinShape: 'normal',
+                ballDirection: 'lurus',
+                gayaOtotPower: 2
+            },
+            misi2: {
+                surface: 'halus',
+                carDistance: 0,
+                carSpeed: 0
+            },
+            misi3: {
+                sortedCount: 0,
+                magneticItems: [],
+                nonMagneticItems: [],
+                mazePosition: 1 // steps 1 to 5
+            },
+            misi4: {
+                selectedProblemId: 1,
+                selectedMaterialId: 1,
+                isSimulating: false
+            },
+            quiz: {
+                currentQuestionIdx: 0,
+                score: 0,
+                isCompleted: false
+            }
+        };
+
+        // KUIS DATA
+        const QUIZ_QUESTIONS = [
+            {
+                question: "Saat kamu meremas kaleng minuman bekas hingga penyok, gaya otot yang kamu berikan mengakibatkan...",
+                options: [
+                    "Benda yang diam menjadi bergerak cepat",
+                    "Benda berubah bentuk wujud fisiknya",
+                    "Arah laju gerak benda berbelok",
+                    "Benda melayang di udara tanpa gravitasi"
+                ],
+                correctAnswerIdx: 1,
+                explanation: "Betul! Remasan gaya otot mengakibatkan perubahan bentuk benda!"
+            },
+            {
+                question: "Sepatu bola yang bersol berpaku kasar berguna untuk meningkatkan gaya gesek agar pemain tidak mudah...",
+                options: [
+                    "Melambung tinggi",
+                    "Terpeleset/tergelincir di lapangan basah",
+                    "Kehilangan konsentrasi",
+                    "Menerima umpan lambung"
+                ],
+                correctAnswerIdx: 1,
+                explanation: "Tepat sekali! Permukaan kasar meningkatkan gaya gesek agar tidak terpeleset!"
+            },
+            {
+                question: "Dari benda-benda berikut, kelompok manakah yang semuanya tergolong benda MAGNETIS?",
+                options: [
+                    "Penghapus, sedotan, dan daun kering",
+                    "Paku besi, peniti logam, dan kunci kuningan",
+                    "Kertas karton, kaca jendela, dan tali rafia",
+                    "Botol plastik, piring melamin, dan kayu pinus"
+                ],
+                correctAnswerIdx: 1,
+                explanation: "Mantap! Paku, peniti, dan besi adalah logam feromagnetik!"
+            },
+            {
+                question: "Gaya magnet dapat bekerja meskipun terhalang oleh pembatas tipis. Sifat ini dinamakan...",
+                options: [
+                    "Mampu menembus rintangan tipis",
+                    "Mampu membelokkan arah aliran air",
+                    "Gaya gesek permukaan yang kuat",
+                    "Mengubah bentuk plastisin"
+                ],
+                correctAnswerIdx: 0,
+                explanation: "Betul! Gaya magnet mampu menembus rintangan tipis seperti kertas!"
+            },
+            {
+                question: "Insinyur cilik ingin merancang rem sederhana untuk mainan mobilan beroda. Gaya apakah yang paling efektif digunakan?",
+                options: [
+                    "Gaya magnet kutub sejenis yang menolak roda",
+                    "Gaya gesek karet penghapus yang menekan ban",
+                    "Gaya otot yang ditarik kencang ke atas udara",
+                    "Gaya pegas elastis dari balon tiup"
+                ],
+                correctAnswerIdx: 1,
+                explanation: "Sempurna! Gaya gesek karet penghapus adalah pilihan rem mekanis paling fungsional!"
+            }
+        ];
+
+        // STARTUP INITIALIZATION
+        window.onload = function() {
+            // Load saved state from session if any, or default
+            loadState();
+            switchTab('dashboard');
+            updateBadgeUI();
+            updateNama();
+        };
+
+        // SAVE & LOAD STATE
+        function saveState() {
+            localStorage.setItem('detektif_gaya_state', JSON.stringify(state));
+        }
+
+        function loadState() {
+            const saved = localStorage.getItem('detektif_gaya_state');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    Object.assign(state, parsed);
+                } catch(e) {
+                    console.log("Error parsing state", e);
+                }
+            }
+        }
+
+        function resetAllProgress() {
+            state.progress = { otot: false, gesek: false, magnet: false, projek: false, kuis: false };
+            state.name = "Detektif Cilik";
+            state.quiz.currentQuestionIdx = 0;
+            state.quiz.score = 0;
+            state.quiz.isCompleted = false;
+            document.getElementById('nama-detektif').value = "";
+            saveState();
+            updateBadgeUI();
+            updateNama();
+            switchTab('dashboard');
+            showNotif('🔄 Reset Berhasil', 'Seluruh progress detektif telah dihapus kembali ke awal.', 'ℹ️');
+            playSound('error');
+        }
+
+        // TAB SWITCHING
+        function switchTab(tabId) {
+            playSound('click');
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+                tab.classList.remove('block');
+            });
+            // Show target
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+            document.getElementById('tab-' + tabId).classList.add('block');
+
+            // Update navigation active styles
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('active', 'text-white', 'bg-detective-700/50');
+                btn.classList.add('text-detective-200');
+            });
+            const activeBtn = document.getElementById('btn-' + tabId);
+            if (activeBtn) {
+                activeBtn.classList.add('active', 'text-white', 'bg-detective-700/50');
+                activeBtn.classList.remove('text-detective-200');
+            }
+            state.currentTab = tabId;
+            saveState();
+        }
+
+        // USER NAME UPDATES
+        function updateNama() {
+            const input = document.getElementById('nama-detektif').value.trim();
+            if (input.length > 0) {
+                state.name = input;
+                document.getElementById('welcome-message').classList.remove('hidden');
+                document.getElementById('span-nama').textContent = input;
+                document.getElementById('cert-name').textContent = input.toUpperCase();
+            } else {
+                state.name = "Detektif Cilik";
+                document.getElementById('welcome-message').classList.add('hidden');
+                document.getElementById('cert-name').textContent = "DETEKTIF CILIK";
+            }
+            saveState();
+        }
+
+        // BADGE / LENCANA CONTROLLER
+        function updateBadgeUI() {
+            const badges = ['otot', 'gesek', 'magnet', 'projek', 'kuis'];
+            badges.forEach(b => {
+                const el = document.getElementById('badge-' + b);
+                const checkEl = document.getElementById('chk-status-' + b);
+                const textEl = document.getElementById('txt-status-' + b);
+                
+                if (state.progress[b]) {
+                    el.classList.remove('opacity-30', 'grayscale');
+                    el.classList.add('opacity-100', 'scale-110');
+                    if (checkEl) {
+                        checkEl.innerHTML = "✅";
+                        checkEl.classList.add('bg-green-100', 'border-green-400');
+                        checkEl.classList.remove('bg-slate-100');
+                    }
+                    if (textEl) {
+                        textEl.textContent = "Selesai 🏆";
+                        textEl.classList.add('text-emerald-600');
+                        textEl.classList.remove('text-slate-400');
+                    }
+                } else {
+                    el.classList.add('opacity-30', 'grayscale');
+                    el.classList.remove('opacity-100', 'scale-110');
+                    if (checkEl) {
+                        checkEl.innerHTML = "❌";
+                        checkEl.classList.remove('bg-green-100', 'border-green-400');
+                        checkEl.classList.add('bg-slate-100');
+                    }
+                    if (textEl) {
+                        textEl.textContent = "Belum Selesai";
+                        textEl.classList.remove('text-emerald-600');
+                        textEl.classList.add('text-slate-400');
+                    }
+                }
+            });
+        }
+
+        function completeMission(missionId) {
+            if (!state.progress[missionId]) {
+                state.progress[missionId] = true;
+                saveState();
+                updateBadgeUI();
+                playSound('badge');
+                
+                let title = "";
+                let desc = "";
+                let icon = "";
+                if (missionId === 'otot') {
+                    title = "Lencana Gaya Otot didapat!";
+                    desc = "Selamat! Anda memahami pengaruh gaya terhadap bentuk & arah gerakan benda.";
+                    icon = "💪";
+                } else if (missionId === 'gesek') {
+                    title = "Lencana Gaya Gesek didapat!";
+                    desc = "Luar biasa! Anda menguasai korelasi tekstur permukaan dengan kecepatan luncur.";
+                    icon = "🛹";
+                } else if (missionId === 'magnet') {
+                    title = "Lencana Gaya Magnet didapat!";
+                    desc = "Hebat! Anda berhasil menyortir logam misteris dan mengendalikan peniti labirin.";
+                    icon = "🧲";
+                } else if (missionId === 'projek') {
+                    title = "Lencana Insinyur Cilik didapat!";
+                    desc = "Brilian! Alat purwarupa mekanis inovatif rancanganmu berhasil dibuat.";
+                    icon = "🛠️";
+                } else if (missionId === 'kuis') {
+                    title = "Lencana Detektif Utama didapat!";
+                    desc = "Selamat! Seluruh kuis dituntaskan dengan hasil terbaik.";
+                    icon = "🏆";
+                }
+                
+                showNotif(title, desc, icon);
+            } else {
+                showNotif("Misi Sudah Selesai", "Anda telah memiliki lencana ini sebelumnya.", "ℹ️");
+            }
+        }
+
+        // CUSTOM NOTIFICATION CONTROL
+        function showNotif(title, desc, icon) {
+            const notif = document.getElementById('custom-notification');
+            document.getElementById('notif-icon').textContent = icon;
+            document.getElementById('notif-title').textContent = title;
+            document.getElementById('notif-desc').textContent = desc;
+            notif.classList.remove('hidden');
+            
+            // Auto hide after 4 seconds
+            setTimeout(() => {
+                hideNotification();
+            }, 5000);
+        }
+
+        function hideNotification() {
+            document.getElementById('custom-notification').classList.add('hidden');
+        }
+
+        // TUTORIAL MODAL
+        function openTutorialModal() {
+            playSound('click');
+            document.getElementById('modal-tutorial').classList.remove('hidden');
+        }
+
+        function closeTutorialModal() {
+            playSound('click');
+            document.getElementById('modal-tutorial').classList.add('hidden');
+        }
+
+
+        // ==================== MISI 1: LAB GAYA OTOT ====================
+        function deformPlastisin(shape) {
+            playSound('click');
+            const path = document.getElementById('path-plastisin');
+            const label = document.getElementById('lbl-plastisin');
+            const svg = document.getElementById('svg-plastisin');
+            
+            state.misi1.plastisinShape = shape;
+            saveState();
+
+            if (shape === 'remas') {
+                path.setAttribute('d', 'M 25 45 Q 15 20 45 15 Q 85 25 75 40 Q 85 60 55 85 Q 25 75 25 45 Z');
+                label.textContent = "Plastisin Remas";
+                svg.setAttribute('fill', '#ef4444');
+            } else if (shape === 'tarik') {
+                path.setAttribute('d', 'M 5 50 Q 15 35 50 35 Q 85 35 95 50 Q 85 65 50 65 Q 15 65 5 50 Z');
+                label.textContent = "Plastisin Lonjong";
+                svg.setAttribute('fill', '#3b82f6');
+            } else if (shape === 'gepeng') {
+                path.setAttribute('d', 'M 20 50 Q 20 40 50 40 Q 80 40 80 50 Q 80 60 50 60 Q 20 60 20 50 Z');
+                label.textContent = "Plastisin Gepeng";
+                svg.setAttribute('fill', '#f59e0b');
+            } else {
+                path.setAttribute('d', 'M 20 50 Q 20 20 50 20 Q 80 20 80 50 Q 80 80 50 80 Q 20 80 20 50 Z');
+                label.textContent = "Plastisin Bulat";
+                svg.setAttribute('fill', '#14b8a6');
+            }
+        }
+
+        function updateGayaOtotLabel() {
+            const val = document.getElementById('slider-gaya-otot').value;
+            const lbl = document.getElementById('lbl-tendangan');
+            state.misi1.gayaOtotPower = parseInt(val);
+            saveState();
+            
+            if (val == 1) {
+                lbl.textContent = "Lemah";
+                lbl.className = "text-amber-500 font-black";
+            } else if (val == 2) {
+                lbl.textContent = "Medium";
+                lbl.className = "text-teal-600 font-black";
+            } else {
+                lbl.textContent = "Kuat!";
+                lbl.className = "text-red-600 font-black";
+            }
+        }
+
+        function setBallDirection(dir) {
+            playSound('click');
+            state.misi1.ballDirection = dir;
+            saveState();
+            
+            document.getElementById('btn-dir-atas').className = "px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-slate-700 transition";
+            document.getElementById('btn-dir-lurus').className = "px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-slate-700 transition";
+            document.getElementById('btn-dir-bawah').className = "px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 rounded-lg font-bold text-slate-700 transition";
+
+            if (dir === 'atas') {
+                document.getElementById('btn-dir-atas').className = "px-2.5 py-1.5 bg-teal-500 text-white rounded-lg font-bold transition";
+            } else if (dir === 'lurus') {
+                document.getElementById('btn-dir-lurus').className = "px-2.5 py-1.5 bg-teal-500 text-white rounded-lg font-bold transition";
+            } else {
+                document.getElementById('btn-dir-bawah').className = "px-2.5 py-1.5 bg-teal-500 text-white rounded-lg font-bold transition";
+            }
+        }
+
+        function kickBall() {
+            playSound('success');
+            const ball = document.getElementById('div-soccer-ball');
+            const power = state.misi1.gayaOtotPower;
+            const dir = state.misi1.ballDirection;
+
+            let targetLeft = "80%";
+            if (power == 1) targetLeft = "40%";
+            if (power == 2) targetLeft = "65%";
+            
+            let targetTop = "calc(50% - 24px)";
+            if (dir === 'atas') targetTop = "10%";
+            if (dir === 'bawah') targetTop = "65%";
+
+            ball.style.left = targetLeft;
+            ball.style.top = targetTop;
+        }
+
+        function blockBall() {
+            playSound('success');
+            const barrier = document.getElementById('div-barrier');
+            barrier.classList.remove('hidden');
+            barrier.classList.add('flex');
+
+            // Set ball location intercepted mid-way
+            const ball = document.getElementById('div-soccer-ball');
+            ball.style.left = "75%";
+            ball.style.top = "calc(50% - 24px)";
+        }
+
+        function resetBall() {
+            playSound('click');
+            const ball = document.getElementById('div-soccer-ball');
+            const barrier = document.getElementById('div-barrier');
+            
+            ball.style.left = "10px";
+            ball.style.top = "calc(50% - 24px)";
+            
+            barrier.classList.add('hidden');
+            barrier.classList.remove('flex');
+        }
+
+
+        // ==================== MISI 2: LAB GAYA GESEK ====================
+        function setFrictionSurface(surf) {
+            playSound('click');
+            state.misi2.surface = surf;
+            saveState();
+
+            document.getElementById('btn-surf-halus').className = "p-3 bg-slate-100 text-slate-700 rounded-2xl flex flex-col items-center gap-1 font-bold hover:bg-slate-200 transition transform hover:-translate-y-0.5";
+            document.getElementById('btn-surf-sedang').className = "p-3 bg-slate-100 text-slate-700 rounded-2xl flex flex-col items-center gap-1 font-bold hover:bg-slate-200 transition transform hover:-translate-y-0.5";
+            document.getElementById('btn-surf-kasar').className = "p-3 bg-slate-100 text-slate-700 rounded-2xl flex flex-col items-center gap-1 font-bold hover:bg-slate-200 transition transform hover:-translate-y-0.5";
+
+            const overlay = document.getElementById('track-overlay');
+            const telFriction = document.getElementById('tel-friction');
+
+            if (surf === 'halus') {
+                document.getElementById('btn-surf-halus').className = "p-3 bg-emerald-500 text-white rounded-2xl flex flex-col items-center gap-1 font-bold shadow-md transition transform hover:-translate-y-0.5";
+                overlay.className = "absolute inset-0 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 transition-colors duration-300";
+                telFriction.textContent = "Kecil (f = 0.1)";
+            } else if (surf === 'sedang') {
+                document.getElementById('btn-surf-sedang').className = "p-3 bg-amber-500 text-white rounded-2xl flex flex-col items-center gap-1 font-bold shadow-md transition transform hover:-translate-y-0.5";
+                overlay.className = "absolute inset-0 bg-gradient-to-r from-amber-500/10 to-yellow-500/10 transition-colors duration-300";
+                telFriction.textContent = "Sedang (f = 0.4)";
+            } else {
+                document.getElementById('btn-surf-kasar').className = "p-3 bg-red-500 text-white rounded-2xl flex flex-col items-center gap-1 font-bold shadow-md transition transform hover:-translate-y-0.5";
+                overlay.className = "absolute inset-0 bg-gradient-to-r from-red-500/10 to-rose-500/10 transition-colors duration-300";
+                telFriction.textContent = "Tinggi! (f = 0.8)";
+            }
+        }
+
+        function launchCar() {
+            playSound('success');
+            const car = document.getElementById('car-vehicle');
+            const surf = state.misi2.surface;
+            
+            let dist = 0;
+            let finalLeft = "0px";
+            let topSpeed = 0;
+
+            if (surf === 'halus') {
+                dist = 9.8;
+                finalLeft = "calc(100% - 75px)";
+                topSpeed = 85;
+            } else if (surf === 'sedang') {
+                dist = 5.4;
+                finalLeft = "55%";
+                topSpeed = 48;
+            } else {
+                dist = 2.1;
+                finalLeft = "25%";
+                topSpeed = 22;
+            }
+
+            car.style.left = finalLeft;
+
+            // Telemetry count-up effect
+            let curD = 0;
+            let curS = 0;
+            const stepD = dist / 20;
+            const stepS = topSpeed / 20;
+            let tick = 0;
+
+            const interval = setInterval(() => {
+                curD += stepD;
+                curS = topSpeed - (tick * stepS);
+                if (curS < 0) curS = 0;
+
+                document.getElementById('tel-distance').textContent = curD.toFixed(1) + " m";
+                document.getElementById('tel-speed').textContent = Math.round(curS) + " km/j";
+                
+                tick++;
+                if (tick >= 20) {
+                    clearInterval(interval);
+                    document.getElementById('tel-distance').textContent = dist.toFixed(1) + " m";
+                    document.getElementById('tel-speed').textContent = "0 km/j";
+                }
+            }, 50);
+        }
+
+        function resetCar() {
+            playSound('click');
+            const car = document.getElementById('car-vehicle');
+            car.style.left = "10px";
+            document.getElementById('tel-distance').textContent = "0.0 m";
+            document.getElementById('tel-speed').textContent = "0 km/j";
+        }
+
+
+        // ==================== MISI 3: LAB GAYA MAGNET ====================
+        function testMagnetItem(itemId, isMagnetic) {
+            playSound('click');
+            const itemBtn = document.getElementById('sort-' + itemId);
+            if (!itemBtn) return;
+
+            itemBtn.classList.add('opacity-50', 'pointer-events-none');
+            
+            const targetListId = isMagnetic ? 'list-magnetis' : 'list-nonmagnetis';
+            const listContainer = document.getElementById(targetListId);
+            
+            // Add element to matching container
+            const itemSpan = document.createElement('div');
+            itemSpan.className = "p-1.5 bg-white border border-slate-200 rounded-lg shadow-sm font-bold text-[10px] transform transition animate-bounce-slow mt-1";
+            itemSpan.textContent = itemBtn.textContent;
+            listContainer.appendChild(itemSpan);
+
+            // Play synthesis based on match
+            if (isMagnetic) {
+                playSound('success');
+            } else {
+                playSound('error');
+            }
+
+            // Track completed sorting count
+            if (!state.misi3.magneticItems.includes(itemId) && !state.misi3.nonMagneticItems.includes(itemId)) {
+                if (isMagnetic) state.misi3.magneticItems.push(itemId);
+                else state.misi3.nonMagneticItems.push(itemId);
+                
+                state.misi3.sortedCount = state.misi3.magneticItems.length + state.misi3.nonMagneticItems.length;
+                document.getElementById('lbl-sort-count').textContent = `Tersortir: ${state.misi3.sortedCount}/6`;
+                saveState();
+            }
+        }
+
+        function resetSortingGame() {
+            playSound('click');
+            state.misi3.sortedCount = 0;
+            state.misi3.magneticItems = [];
+            state.misi3.nonMagneticItems = [];
+            saveState();
+
+            document.getElementById('lbl-sort-count').textContent = "Tersortir: 0/6";
+            document.getElementById('list-magnetis').innerHTML = "";
+            document.getElementById('list-nonmagnetis').innerHTML = "";
+
+            const items = ['paku', 'penghapus', 'peniti', 'daun', 'kunci', 'sedotan'];
+            items.forEach(itemId => {
+                const itemBtn = document.getElementById('sort-' + itemId);
+                if (itemBtn) {
+                    itemBtn.classList.remove('opacity-50', 'pointer-events-none');
+                }
+            });
+        }
+
+        function moveMazeToken(direction) {
+            playSound('click');
+            const token = document.getElementById('maze-token');
+            const feedback = document.getElementById('maze-feedback');
+            feedback.classList.add('hidden');
+
+            let curPos = state.misi3.mazePosition;
+
+            // Simple pathway rules
+            // start is (col 1, row 1). 1: (col 1, row 2), 2: (col 2, row 2), 3: (col 2, row 3), 4: (col 3, row 3), 5: (col 3, row 4), finish: (col 4, row 4)
+            if (direction === 'down' && curPos === 1) {
+                // from start to 1
+                token.style.left = "10px";
+                token.style.top = "70px";
+                state.misi3.mazePosition = 2;
+                document.getElementById('maze-step-1').classList.add('bg-green-100');
+            } else if (direction === 'right' && curPos === 2) {
+                // 1 to 2
+                token.style.left = "70px";
+                token.style.top = "70px";
+                state.misi3.mazePosition = 3;
+                document.getElementById('maze-step-2').classList.add('bg-green-100');
+            } else if (direction === 'down' && curPos === 3) {
+                // 2 to 3
+                token.style.left = "70px";
+                token.style.top = "130px";
+                state.misi3.mazePosition = 4;
+                document.getElementById('maze-step-3').classList.add('bg-green-100');
+            } else if (direction === 'right' && curPos === 4) {
+                // 3 to 4
+                token.style.left = "130px";
+                token.style.top = "130px";
+                state.misi3.mazePosition = 5;
+                document.getElementById('maze-step-4').classList.add('bg-green-100');
+            } else if (direction === 'down' && curPos === 5) {
+                // 4 to 5
+                token.style.left = "130px";
+                token.style.top = "190px";
+                state.misi3.mazePosition = 6;
+                document.getElementById('maze-step-5').classList.add('bg-green-100');
+            } else if (direction === 'right' && curPos === 6) {
+                // 5 to Finish
+                token.style.left = "190px";
+                token.style.top = "190px";
+                state.misi3.mazePosition = 7; // Finished
+                playSound('success');
+                feedback.classList.remove('hidden');
+                feedback.textContent = "🎉 HORE! Peniti berhasil menembus labirin sampai garis Finish dengan selamat!";
+                feedback.className = "text-xs text-green-800 font-bold bg-green-100 border border-green-200 rounded-xl p-2.5 text-center";
+            } else {
+                // Invalid move / Off course
+                playSound('error');
+                feedback.classList.remove('hidden');
+                feedback.textContent = "⚠️ ADUH! Peniti terlepas dari gaya tarik magnet karena menabrak dinding kayu tebal!";
+                feedback.className = "text-xs text-red-800 font-bold bg-red-100 border border-red-200 rounded-xl p-2.5 text-center";
+                
+                // reset position
+                token.style.left = "10px";
+                token.style.top = "10px";
+                state.misi3.mazePosition = 1;
+                
+                // reset grid colors
+                for (let i = 1; i <= 5; i++) {
+                    document.getElementById('maze-step-' + i).classList.remove('bg-green-100');
+                }
+            }
+            saveState();
+        }
+
+
+        // ==================== MISI 4: MEJA INSINYUR (PROJEK) ====================
+        function selectProblem(pId) {
+            playSound('click');
+            state.misi4.selectedProblemId = pId;
+            saveState();
+
+            document.getElementById('prob-1').className = "cursor-pointer border border-slate-200 bg-white p-3.5 rounded-xl transition-all duration-300 shadow-sm hover:shadow-md";
+            document.getElementById('prob-2').className = "cursor-pointer border border-slate-200 bg-white p-3.5 rounded-xl transition-all duration-300 shadow-sm hover:shadow-md";
+            document.getElementById('prob-3').className = "cursor-pointer border border-slate-200 bg-white p-3.5 rounded-xl transition-all duration-300 shadow-sm hover:shadow-md";
+
+            document.getElementById('prob-' + pId).className = "cursor-pointer border-2 border-indigo-600 bg-white p-3.5 rounded-xl transition-all duration-300 shadow-sm hover:shadow-md";
+            
+            updateBlueprintSpecs();
+        }
+
+        function selectMaterial(mId) {
+            playSound('click');
+            state.misi4.selectedMaterialId = mId;
+            saveState();
+
+            document.getElementById('mat-1').className = "cursor-pointer border border-slate-200 bg-white p-3 rounded-xl transition flex items-center gap-3 shadow-sm hover:shadow-md";
+            document.getElementById('mat-2').className = "cursor-pointer border border-slate-200 bg-white p-3 rounded-xl transition flex items-center gap-3 shadow-sm hover:shadow-md";
+            document.getElementById('mat-3').className = "cursor-pointer border border-slate-200 bg-white p-3 rounded-xl transition flex items-center gap-3 shadow-sm hover:shadow-md";
+
+            document.getElementById('mat-' + mId).className = "cursor-pointer border-2 border-indigo-600 bg-white p-3 rounded-xl transition flex items-center gap-3 shadow-sm hover:shadow-md";
+            
+            updateBlueprintSpecs();
+        }
+
+        function updateBlueprintSpecs() {
+            const bpTitle = document.getElementById('blueprint-title');
+            const visualizer = document.getElementById('blueprint-visualizer');
+            
+            const pId = state.misi4.selectedProblemId;
+            const mId = state.misi4.selectedMaterialId;
+
+            let title = "Alat Rancang Bangun";
+            let svgMarkup = "";
+
+            if (pId === 1 && mId === 1) {
+                title = "Tongkat Magnet Penyapu Paku";
+                svgMarkup = `
+                    <svg class="w-16 h-16 text-indigo-500 animate-bounce-slow" viewBox="0 0 100 100" fill="none">
+                        <!-- Stick -->
+                        <line x1="30" y1="15" x2="60" y2="70" stroke="#b45309" stroke-width="6"/>
+                        <!-- Magnet Cylinder -->
+                        <rect x="52" y="65" width="25" height="15" rx="5" fill="#ef4444" stroke="#000" stroke-width="2"/>
+                        <rect x="70" y="65" width="10" height="15" rx="2" fill="#3b82f6"/>
+                        <!-- Small Metal Nails attracted -->
+                        <line x1="58" y1="85" x2="62" y2="78" stroke="#cbd5e1" stroke-width="3"/>
+                        <line x1="68" y1="86" x2="65" y2="79" stroke="#cbd5e1" stroke-width="3"/>
+                    </svg>
+                `;
+            } else if (pId === 2 && mId === 2) {
+                title = "Mobil Bertenaga Magnet";
+                svgMarkup = `
+                    <svg class="w-16 h-16 text-indigo-500 animate-bounce-slow" viewBox="0 0 100 100" fill="none">
+                        <!-- Bottle Car -->
+                        <rect x="15" y="40" width="55" height="25" rx="8" fill="#38bdf8" stroke="#1e293b" stroke-width="3"/>
+                        <circle cx="28" cy="65" r="8" fill="#1e293b"/>
+                        <circle cx="58" cy="65" r="8" fill="#1e293b"/>
+                        <!-- Mounted Magnet -->
+                        <rect x="25" y="30" width="20" height="10" fill="#ef4444"/>
+                        <rect x="45" y="30" width="15" height="10" fill="#3b82f6"/>
+                        <!-- Pushing Magnet Hand -->
+                        <rect x="75" y="30" width="20" height="10" fill="#ef4444" opacity="0.8"/>
+                    </svg>
+                `;
+            } else if (pId === 3 && mId === 3) {
+                title = "Sistem Rem/Kunci Gesek Lemari";
+                svgMarkup = `
+                    <svg class="w-16 h-16 text-indigo-500 animate-bounce-slow" viewBox="0 0 100 100" fill="none">
+                        <!-- Cabinet Door Frame -->
+                        <rect x="10" y="20" width="80" height="60" fill="#d97706" opacity="0.3" stroke="#b45309" stroke-width="3"/>
+                        <!-- Rubber Friction Lock block -->
+                        <rect x="65" y="45" width="20" height="12" rx="3" fill="#ec4899" stroke="#000" stroke-width="2"/>
+                        <!-- Arrow indicator -->
+                        <path d="M 60 51 L 45 51" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M 45 51 L 50 46 M 45 51 L 50 56" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                `;
+            } else {
+                title = "Alat Eksperimen Campuran";
+                svgMarkup = `
+                    <svg class="w-16 h-16 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                    </svg>
+                `;
+            }
+
+            bpTitle.textContent = title;
+            visualizer.innerHTML = svgMarkup + `<span class="text-xs text-indigo-700 font-black mt-2" id="blueprint-title">${title}</span>`;
+        }
+
+        function testAssembleProduct() {
+            playSound('success');
+            const simBox = document.getElementById('preview-simulation-box');
+            simBox.classList.remove('hidden');
+
+            const pId = state.misi4.selectedProblemId;
+            const mId = state.misi4.selectedMaterialId;
+
+            const simName = document.getElementById('sim-name');
+            const simDesc = document.getElementById('sim-desc');
+            const simForce = document.getElementById('sim-force-type');
+            const simEfficiency = document.getElementById('sim-efficiency');
+            const arena = document.getElementById('sim-arena-display');
+
+            // Setup customized simulations based on choices
+            if (pId === 1 && mId === 1) {
+                simName.textContent = "Tongkat Magnet Penyapu Paku";
+                simDesc.textContent = "Rancangan terbaik untuk Tantangan A! Tongkat bambu dipasangkan magnet silinder kuat di bagian dasar untuk menarik dan mengumpulkan paku besi berkarat di lapangan sekolah secara otomatis dan aman.";
+                simForce.textContent = "Gaya Magnet & Gaya Otot";
+                simEfficiency.textContent = "98% (Sangat Efektif!)";
+                
+                arena.innerHTML = `
+                    <div class="absolute inset-0 flex items-center justify-around px-10">
+                        <!-- Paku dilantai -->
+                        <div class="space-y-4">
+                            <p class="text-[9px] text-slate-500">LAPANGAN BERPAKU</p>
+                            <div class="flex gap-2">
+                                <span class="animate-bounce" style="animation-delay: 0.1s">📌</span>
+                                <span class="animate-bounce" style="animation-delay: 0.3s">📌</span>
+                                <span class="animate-bounce" style="animation-delay: 0.2s">📌</span>
+                            </div>
+                        </div>
+                        <!-- Magnet Stick -->
+                        <div id="sim-actuator" class="relative transition-all duration-1000 transform translate-x-12">
+                            <span>🎋🧲</span>
+                        </div>
+                    </div>
+                `;
+            } else if (pId === 2 && mId === 2) {
+                simName.textContent = "Mobil Balap Kutub Magnet";
+                simDesc.textContent = "Rancangan terbaik untuk Tantangan B! Memanfaatkan kutub magnet yang sejenis (contoh: Utara bertemu Utara) sehingga menghasilkan gaya tolak-menolak ekstrem untuk mendorong mobil tanpa perlu baterai.";
+                simForce.textContent = "Gaya Magnet (Tolakan)";
+                simEfficiency.textContent = "95% (Bebas Polusi)";
+                
+                arena.innerHTML = `
+                    <div class="absolute inset-0 flex items-center justify-between px-10">
+                        <!-- Car -->
+                        <div id="sim-actuator" class="relative transition-all duration-[2000ms] ease-out left-0">
+                            <span class="text-3xl">🍼🏎️🧲</span>
+                        </div>
+                        <!-- Magnet trigger pushing -->
+                        <div>
+                            <span class="text-xl">🧲 Hand</span>
+                        </div>
+                    </div>
+                `;
+            } else if (pId === 3 && mId === 3) {
+                simName.textContent = "Sistem Rem Lemari Karet Gesek";
+                simDesc.textContent = "Rancangan terbaik untuk Tantangan C! Memanfaatkan besarnya gaya gesek dari bantalan karet penghapus tebal yang menjepit pintu sehingga menahan engsel yang kendur agar tidak terbuka sendiri.";
+                simForce.textContent = "Gaya Gesek & Gaya Otot";
+                simEfficiency.textContent = "92% (Fungsional Nyata)";
+                
+                arena.innerHTML = `
+                    <div class="absolute inset-0 flex items-center justify-center gap-6">
+                        <div class="p-3 bg-amber-800 rounded-lg text-white font-bold text-xs">🚪 PINTU LEMARI</div>
+                        <div id="sim-actuator" class="p-2 bg-pink-500 rounded text-white font-bold text-[10px] animate-pulse">🧼 KARET REM</div>
+                    </div>
+                `;
+            } else {
+                // Non-ideal combinations
+                simName.textContent = "Alat Eksperimen Alternatif";
+                simDesc.textContent = "Rancangan alternatif yang menggabungkan bahan pilihanmu. Meskipun bisa bekerja secara teoritis, pastikan kamu memilih bahan yang paling sesuai dengan tantangan masalah agar efisiensi maksimal!";
+                simForce.textContent = "Gaya Campuran";
+                simEfficiency.textContent = "45% (Bisa Dioptimalkan Lagi)";
+                
+                arena.innerHTML = `
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <span class="text-4xl animate-spin">⚙️</span>
+                    </div>
+                `;
+            }
+        }
+
+        function triggerAssembleSimRun() {
+            playSound('success');
+            const actuator = document.getElementById('sim-actuator');
+            if (actuator) {
+                actuator.classList.add('translate-x-[-50px]', 'scale-110');
+                setTimeout(() => {
+                    actuator.classList.remove('translate-x-[-50px]', 'scale-110');
+                }, 1500);
+            }
+        }
+
+        function closeSimulator() {
+            playSound('click');
+            document.getElementById('preview-simulation-box').classList.add('hidden');
+        }
+
+
+        // ==================== KUIS EVALUASI JAVASCRIPT ====================
+        function startQuiz() {
+            playSound('click');
+            state.quiz.currentQuestionIdx = 0;
+            state.quiz.score = 0;
+            state.quiz.isCompleted = false;
+            saveState();
+
+            document.getElementById('quiz-start-screen').classList.add('hidden');
+            document.getElementById('quiz-active-screen').classList.remove('hidden');
+            document.getElementById('quiz-result-screen').classList.add('hidden');
+            
+            showQuizQuestion();
+        }
+
+        function showQuizQuestion() {
+            const idx = state.quiz.currentQuestionIdx;
+            const q = QUIZ_QUESTIONS[idx];
+
+            document.getElementById('quiz-current-idx').textContent = idx + 1;
+            document.getElementById('quiz-score').textContent = state.quiz.score;
+            document.getElementById('quiz-question-txt').textContent = q.question;
+
+            // Progress bar
+            const pct = ((idx + 1) / QUIZ_QUESTIONS.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = pct + "%";
+
+            // Render options
+            const container = document.getElementById('quiz-options-container');
+            container.innerHTML = "";
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('btn-quiz-next').classList.add('hidden');
+
+            q.options.forEach((opt, oIdx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full p-4 bg-slate-50 hover:bg-violet-50 hover:border-violet-300 border border-slate-200 rounded-2xl text-left text-sm font-semibold text-slate-700 transition flex items-center justify-between";
+                btn.innerHTML = `<span>${opt}</span> <span class="text-slate-300">○</span>`;
+                btn.onclick = () => submitQuizAnswer(oIdx, btn);
+                container.appendChild(btn);
+            });
+        }
+
+        function submitQuizAnswer(selectedIdx, btnElement) {
+            const idx = state.quiz.currentQuestionIdx;
+            const q = QUIZ_QUESTIONS[idx];
+            const feedbackEl = document.getElementById('quiz-feedback');
+            const nextBtn = document.getElementById('btn-quiz-next');
+
+            // Disable all option clicks
+            document.getElementById('quiz-options-container').querySelectorAll('button').forEach(btn => {
+                btn.classList.add('pointer-events-none');
+            });
+
+            if (selectedIdx === q.correctAnswerIdx) {
+                // Correct!
+                playSound('success');
+                state.quiz.score += 20;
+                document.getElementById('quiz-score').textContent = state.quiz.score;
+                
+                btnElement.className = "w-full p-4 bg-green-50 border-2 border-green-500 rounded-2xl text-left text-sm font-bold text-green-800 transition flex items-center justify-between";
+                btnElement.innerHTML = `<span>${btnElement.querySelector('span').textContent}</span> <span class="text-green-600">✓ Benar</span>`;
+                
+                feedbackEl.textContent = q.explanation;
+                feedbackEl.className = "p-3 rounded-2xl text-xs font-bold text-center bg-green-100 text-green-800";
+            } else {
+                // Wrong
+                playSound('error');
+                btnElement.className = "w-full p-4 bg-red-50 border-2 border-red-400 rounded-2xl text-left text-sm font-bold text-red-800 transition flex items-center justify-between";
+                btnElement.innerHTML = `<span>${btnElement.querySelector('span').textContent}</span> <span class="text-red-600">✗ Salah</span>`;
+                
+                feedbackEl.textContent = "Aduh! Jawabannya belum tepat. " + q.explanation;
+                feedbackEl.className = "p-3 rounded-2xl text-xs font-bold text-center bg-red-50 text-red-800";
+            }
+
+            feedbackEl.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+            saveState();
+        }
+
+        function nextQuizQuestion() {
+            playSound('click');
+            state.quiz.currentQuestionIdx++;
+            saveState();
+
+            if (state.quiz.currentQuestionIdx >= QUIZ_QUESTIONS.length) {
+                // Completed!
+                state.quiz.isCompleted = true;
+                state.progress.kuis = true;
+                saveState();
+                updateBadgeUI();
+
+                document.getElementById('quiz-active-screen').classList.add('hidden');
+                document.getElementById('quiz-result-screen').classList.remove('hidden');
+                document.getElementById('quiz-final-score').textContent = state.quiz.score;
+                
+                completeMission('kuis');
+            } else {
+                showQuizQuestion();
+            }
+        }
+
+        function restartQuiz() {
+            playSound('click');
+            startQuiz();
+        }
+
+        function printCertificate() {
+            playSound('success');
+            // Trigger browser print of the document window or simulated saving alert
+            window.print();
+        }
+    </script>
+</body>
+</html>
